@@ -128,6 +128,13 @@ int main()
     //     an den 9 Positionen um die Bildmitte (mit Sättigung!)
     //------------------------------------------------------------------------
 
+    static unsigned char img_dirac[HEIGHT * WIDTH];   // automatisch komplett 0
+    img_dirac[(HEIGHT/2) * WIDTH + (WIDTH/2)] = 255;
+
+    const int k_dirac[9]   = {7, 2, 1, 9, 5, 2, 8, 3, 6};   // shift 4, vermeidet Sättigung bei allen Koeffizienten
+    
+    total += run_test("Dirac", img_dirac, k_dirac, 4);
+    
     if (total == 0) {
         printf("\nAlle Tests PASSED.\n");
         return 0;
