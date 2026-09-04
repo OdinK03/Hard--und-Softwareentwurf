@@ -53,6 +53,7 @@ void conv2d(hls::stream<axis_t> &in_stream,
     // TODO (B5): Pragma ergänzen, damit alle 9 Werte parallel in Registern
     //            verfügbar sind.
     #pragma HLS ARRAY_PARTITION variable=window  type=complete  dim=0
+    //#pragma HLS BIND_STORAGE variable=line_buf type=RAM_1P impl=BRAM      // Pragma zum Umgehen der automatischen Optimierungsverfahren
     // Lokale Kopie der Koeffizienten (vermeidet AXI-Lite-Zugriffe im Loop)
     coef_t k[9];
     #pragma HLS ARRAY_PARTITION variable=k complete
