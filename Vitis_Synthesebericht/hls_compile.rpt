@@ -1,0 +1,191 @@
+
+
+================================================================
+== Synthesis Summary Report of 'conv2d'
+================================================================
++ General Information: 
+    * Date:           Wed Sep  2 10:27:55 2026
+    * Version:        2025.2 (Build 6295257 on Nov 14 2025)
+    * Project:        conv2d
+    * Solution:       hls (Vivado IP Flow Target)
+    * Product family: zynq
+    * Target device:  xc7z020-clg400-1
+    
+
+* Performance & Resource Estimates: 
++------------------------------------+------+---------------+----------+---------+--------+----------+---------+-----------+------+---------+--------+-----------+-----------+-----+
+|               Modules              | Issue|               | Iteration|         |  Trip  |          |       Latency       |      |         |        |           |           |     |
+|               & Loops              | Type | Violation Type|  Latency | Interval|  Count | Pipelined| (cycles)|    (ns)   | Slack|  BRAM   |   DSP  |     FF    |    LUT    | URAM|
++------------------------------------+------+---------------+----------+---------+--------+----------+---------+-----------+------+---------+--------+-----------+-----------+-----+
+|+ conv2d                            |     -|              -|         -|   308344|       -|        no|   308343|  3.083e+06|  0.82|  2 (~0%)|  5 (2%)|  955 (~0%)|  1067 (2%)|    -|
+| + conv2d_Pipeline_VITIS_LOOP_59_1  |     -|              -|         -|        -|       -|       yes|       11|    110.000|  4.09|        -|       -|   83 (~0%)|   64 (~0%)|    -|
+|  o VITIS_LOOP_59_1                 |     -|              -|         2|        1|       9|       yes|        9|     90.000|  9.00|        -|       -|          -|          -|    -|
+| + conv2d_Pipeline_RowLoop_ColLoop  |     -|              -|         -|        -|       -|       yes|   308328|  3.083e+06|  0.82|  2 (~0%)|  5 (2%)|  678 (~0%)|   805 (1%)|    -|
+|  o RowLoop_ColLoop                 |     -|              -|         7|        1|  308321|       yes|   308326|  3.083e+06|  9.00|        -|       -|          -|          -|    -|
++------------------------------------+------+---------------+----------+---------+--------+----------+---------+-----------+------+---------+--------+-----------+-----------+-----+
+    Name Prefix: '+' for module, 'o' for loop, '*' for dataflow
+
+
+================================================================
+== HW Interfaces
+================================================================
+* S_AXILITE Interfaces
++------------+------------+---------------+--------+----------+
+| Interface  | Data Width | Address Width | Offset | Register |
++------------+------------+---------------+--------+----------+
+| s_axi_ctrl | 32         | 6             | 16     | 0        |
++------------+------------+---------------+--------+----------+
+
+* S_AXILITE Registers
++------------+----------+--------+-------+--------+----------------------------------+----------------------------------------------------------------------+
+| Interface  | Register | Offset | Width | Access | Description                      | Bit Fields                                                           |
++------------+----------+--------+-------+--------+----------------------------------+----------------------------------------------------------------------+
+| s_axi_ctrl | CTRL     | 0x00   | 32    | RW     | Control signals                  | 0=AP_START 1=AP_DONE 2=AP_IDLE 3=AP_READY 7=AUTO_RESTART 9=INTERRUPT |
+| s_axi_ctrl | GIER     | 0x04   | 32    | RW     | Global Interrupt Enable Register | 0=Enable                                                             |
+| s_axi_ctrl | IP_IER   | 0x08   | 32    | RW     | IP Interrupt Enable Register     | 0=CHAN0_INT_EN 1=CHAN1_INT_EN                                        |
+| s_axi_ctrl | IP_ISR   | 0x0c   | 32    | RW     | IP Interrupt Status Register     | 0=CHAN0_INT_ST 1=CHAN1_INT_ST                                        |
+| s_axi_ctrl | shift    | 0x20   | 32    | W      | Data signal of shift             |                                                                      |
++------------+----------+--------+-------+--------+----------------------------------+----------------------------------------------------------------------+
+
+* AXIS
++------------+-----------+---------------+-------+-------+-------+--------+-------+--------+
+| Interface  | Direction | Register Mode | TDATA | TKEEP | TLAST | TREADY | TSTRB | TVALID |
++------------+-----------+---------------+-------+-------+-------+--------+-------+--------+
+| in_stream  | in        | both          | 32    | 4     | 1     | 1      | 4     | 1      |
+| out_stream | out       | both          | 32    | 4     | 1     | 1      | 4     | 1      |
++------------+-----------+---------------+-------+-------+-------+--------+-------+--------+
+
+* TOP LEVEL CONTROL
++-----------+------------+-----------+
+| Interface | Type       | Ports     |
++-----------+------------+-----------+
+| ap_clk    | clock      | ap_clk    |
+| ap_rst_n  | reset      | ap_rst_n  |
+| interrupt | interrupt  | interrupt |
+| ap_ctrl   | ap_ctrl_hs |           |
++-----------+------------+-----------+
+
+
+================================================================
+== SW I/O Information
+================================================================
+* Top Function Arguments
++------------+-----------+-----------------------------------------------------------------------------+
+| Argument   | Direction | Datatype                                                                    |
++------------+-----------+-----------------------------------------------------------------------------+
+| in_stream  | in        | stream<hls::axis<ap_int<32>, 0UL, 0UL, 0UL, (unsigned char)'8', false>, 0>& |
+| out_stream | out       | stream<hls::axis<ap_int<32>, 0UL, 0UL, 0UL, (unsigned char)'8', false>, 0>& |
+| kernel     | in        | ap_int<8>*                                                                  |
+| shift      | in        | ap_uint<4>                                                                  |
++------------+-----------+-----------------------------------------------------------------------------+
+
+* SW-to-HW Mapping
++------------+--------------+-----------+---------------------------------+
+| Argument   | HW Interface | HW Type   | HW Info                         |
++------------+--------------+-----------+---------------------------------+
+| in_stream  | in_stream    | interface |                                 |
+| out_stream | out_stream   | interface |                                 |
+| kernel     | s_axi_ctrl   | memory    | name=kernel offset=16 range=16  |
+| shift      | s_axi_ctrl   | register  | name=shift offset=0x20 range=32 |
++------------+--------------+-----------+---------------------------------+
+
+
+================================================================
+== Bind Op Report
+================================================================
++-------------------------------------+-----+--------+---------------+--------+-----------+---------+
+| Name                                | DSP | Pragma | Variable      | Op     | Impl      | Latency |
++-------------------------------------+-----+--------+---------------+--------+-----------+---------+
+| + conv2d                            | 5   |        |               |        |           |         |
+|  + conv2d_Pipeline_VITIS_LOOP_59_1  | 0   |        |               |        |           |         |
+|    icmp_ln59_fu_198_p2              |     |        | icmp_ln59     | seteq  | auto      | 0       |
+|    add_ln59_fu_204_p2               |     |        | add_ln59      | add    | fabric    | 0       |
+|  + conv2d_Pipeline_RowLoop_ColLoop  | 5   |        |               |        |           |         |
+|    icmp_ln63_fu_388_p2              |     |        | icmp_ln63     | seteq  | auto      | 0       |
+|    add_ln63_fu_394_p2               |     |        | add_ln63      | add    | fabric    | 0       |
+|    icmp_ln65_fu_406_p2              |     |        | icmp_ln65     | seteq  | auto      | 0       |
+|    select_ln63_fu_412_p3            |     |        | select_ln63   | select | auto_sel  | 0       |
+|    add_ln63_1_fu_420_p2             |     |        | add_ln63_1    | add    | fabric    | 0       |
+|    select_ln63_1_fu_426_p3          |     |        | select_ln63_1 | select | auto_sel  | 0       |
+|    icmp_ln72_fu_434_p2              |     |        | icmp_ln72     | setlt  | auto      | 0       |
+|    icmp_ln131_fu_440_p2             |     |        | icmp_ln131    | setne  | auto      | 0       |
+|    icmp_ln158_fu_446_p2             |     |        | icmp_ln158    | seteq  | auto      | 0       |
+|    icmp_ln72_1_fu_458_p2            |     |        | icmp_ln72_1   | setlt  | auto      | 0       |
+|    and_ln72_fu_464_p2               |     |        | and_ln72      | and    | auto      | 0       |
+|    icmp_ln131_1_fu_470_p2           |     |        | icmp_ln131_1  | setne  | auto      | 0       |
+|    and_ln131_fu_476_p2              |     |        | and_ln131     | and    | auto      | 0       |
+|    mac_muladd_8ns_8s_16s_17_4_1_U16 | 1   |        | acc           | mul    | dsp_slice | 3       |
+|    mac_muladd_8ns_8s_16s_17_4_1_U16 | 1   |        | sext_ln132    | sext   | dsp_slice | 3       |
+|    mul_8ns_8s_16_1_1_U12            |     |        | mul_ln135     | mul    | auto      | 0       |
+|    mac_muladd_8ns_8s_16s_17_4_1_U15 | 1   |        | mul_ln135_1   | mul    | dsp_slice | 3       |
+|    mac_muladd_8ns_8s_16s_17_4_1_U15 | 1   |        | sext_ln135_10 | sext   | dsp_slice | 3       |
+|    mac_muladd_8ns_8s_16s_17_4_1_U17 | 1   |        | mul_ln135_2   | mul    | dsp_slice | 3       |
+|    mac_muladd_8ns_8s_16s_17_4_1_U17 | 1   |        | sext_ln135_11 | sext   | dsp_slice | 3       |
+|    mul_8ns_8s_16_1_1_U13            |     |        | mul_ln135_3   | mul    | auto      | 0       |
+|    mul_8ns_8s_16_1_1_U11            |     |        | mul_ln135_4   | mul    | auto      | 0       |
+|    mul_8ns_8s_16_1_1_U14            |     |        | mul_ln135_5   | mul    | auto      | 0       |
+|    mac_muladd_8ns_8s_16s_17_4_1_U18 | 1   |        | mul_ln135_6   | mul    | dsp_slice | 3       |
+|    mac_muladd_8ns_8s_16s_17_4_1_U18 | 1   |        | sext_ln135_15 | sext   | dsp_slice | 3       |
+|    mac_muladd_8ns_8s_17s_18_4_1_U19 | 1   |        | mul_ln135_7   | mul    | dsp_slice | 3       |
+|    mac_muladd_8ns_8s_17s_18_4_1_U19 | 1   |        | sext_ln135_16 | sext   | dsp_slice | 3       |
+|    mac_muladd_8ns_8s_16s_17_4_1_U18 | 1   |        | add_ln135     | add    | dsp_slice | 3       |
+|    mac_muladd_8ns_8s_16s_17_4_1_U17 | 1   |        | add_ln135_1   | add    | dsp_slice | 3       |
+|    add_ln135_2_fu_649_p2            |     |        | add_ln135_2   | add    | fabric    | 0       |
+|    mac_muladd_8ns_8s_16s_17_4_1_U16 | 1   |        | add_ln135_3   | add    | dsp_slice | 3       |
+|    mac_muladd_8ns_8s_16s_17_4_1_U15 | 1   |        | add_ln135_4   | add    | dsp_slice | 3       |
+|    mac_muladd_8ns_8s_17s_18_4_1_U19 | 1   |        | add_ln135_5   | add    | dsp_slice | 3       |
+|    add_ln135_6_fu_665_p2            |     |        | add_ln135_6   | add    | fabric    | 0       |
+|    acc_1_fu_675_p2                  |     |        | acc_1         | add    | fabric    | 0       |
+|    acc_2_fu_681_p2                  |     |        | acc_2         | ashr   | auto_pipe | 0       |
+|    icmp_ln146_fu_703_p2             |     |        | icmp_ln146    | setgt  | auto      | 0       |
+|    xor_ln142_fu_713_p2              |     |        | xor_ln142     | xor    | auto      | 0       |
+|    select_ln142_fu_719_p3           |     |        | select_ln142  | select | auto_sel  | 0       |
+|    or_ln142_fu_727_p2               |     |        | or_ln142      | or     | auto      | 0       |
+|    out_pix_1_fu_733_p3              |     |        | out_pix_1     | select | auto_sel  | 0       |
+|    icmp_ln158_1_fu_482_p2           |     |        | icmp_ln158_1  | seteq  | auto      | 0       |
+|    and_ln158_fu_488_p2              |     |        | and_ln158     | and    | auto      | 0       |
+|    add_ln65_fu_494_p2               |     |        | add_ln65      | add    | fabric    | 0       |
++-------------------------------------+-----+--------+---------------+--------+-----------+---------+
+
+
+================================================================
+== Storage Report
+================================================================
++----------------------------------------------------------------+-----------+-----------+------+------+--------+-----------------------------------------------------------+------+---------+------------------+
+| Name                                                           | Usage     | Type      | BRAM | URAM | Pragma | Variable                                                  | Impl | Latency | Bitwidth, Depth, |
+|                                                                |           |           |      |      |        |                                                           |      |         | Banks            |
++----------------------------------------------------------------+-----------+-----------+------+------+--------+-----------------------------------------------------------+------+---------+------------------+
+| + conv2d                                                       |           |           | 2    | 0    |        |                                                           |      |         |                  |
+|   ctrl_s_axi_U                                                 | interface | s_axilite |      |      |        |                                                           |      |         |                  |
+|  + conv2d_Pipeline_RowLoop_ColLoop                             |           |           | 2    | 0    |        |                                                           |      |         |                  |
+|    conv2d_stream_stream_axis_0_ap_int_8_ap_uint_4_line_buf_1_U | ram_s2p   |           | 1    |      |        | conv2d_stream_stream_axis_0_ap_int_8_ap_uint_4_line_buf_1 | auto | 1       | 8, 640, 1        |
+|    conv2d_stream_stream_axis_0_ap_int_8_ap_uint_4_line_buf_U   | ram_s2p   |           | 1    |      |        | conv2d_stream_stream_axis_0_ap_int_8_ap_uint_4_line_buf   | auto | 1       | 8, 640, 1        |
++----------------------------------------------------------------+-----------+-----------+------+------+--------+-----------------------------------------------------------+------+---------+------------------+
+
+
+================================================================
+== Pragma Report
+================================================================
+* Inferred Pragmas
++----------+---------+-------------------------------------------------------------------------------------------------------------------------------+-------------------------------+
+| Type     | Options | Location                                                                                                                      | Inferred From                 |
++----------+---------+-------------------------------------------------------------------------------------------------------------------------------+-------------------------------+
+| PIPELINE |         | loop VITIS_LOOP_59_1 (Hard--und-Softwareentwurf/src/conv2d.cpp:59:22) in conv2d (Hard--und-Softwareentwurf/src/conv2d.cpp:59) | syn.compile.pipeline_loops=64 |
++----------+---------+-------------------------------------------------------------------------------------------------------------------------------+-------------------------------+
+
+* Valid Pragma Syntax
++-----------------+---------------------------------------+---------------------------------------------------------------+
+| Type            | Options                               | Location                                                      |
++-----------------+---------------------------------------+---------------------------------------------------------------+
+| INTERFACE       | axis port=in_stream                   | in conv2d (../../Hard--und-Softwareentwurf/src/conv2d.cpp:38) |
+| INTERFACE       | axis port=out_stream                  | in conv2d (../../Hard--und-Softwareentwurf/src/conv2d.cpp:39) |
+| INTERFACE       | s_axilite port=kernel bundle=ctrl     | in conv2d (../../Hard--und-Softwareentwurf/src/conv2d.cpp:40) |
+| INTERFACE       | s_axilite port=shift bundle=ctrl      | in conv2d (../../Hard--und-Softwareentwurf/src/conv2d.cpp:41) |
+| INTERFACE       | s_axilite port=return bundle=ctrl     | in conv2d (../../Hard--und-Softwareentwurf/src/conv2d.cpp:42) |
+| ARRAY_PARTITION | variable=line_buf type=complete dim=1 | in conv2d (../../Hard--und-Softwareentwurf/src/conv2d.cpp:50) |
+| ARRAY_PARTITION | variable=window type=complete dim=0   | in conv2d (../../Hard--und-Softwareentwurf/src/conv2d.cpp:55) |
+| ARRAY_PARTITION | variable=k complete                   | in conv2d (../../Hard--und-Softwareentwurf/src/conv2d.cpp:58) |
+| PIPELINE        | ii=1                                  | in conv2d (../../Hard--und-Softwareentwurf/src/conv2d.cpp:67) |
++-----------------+---------------------------------------+---------------------------------------------------------------+
+
+

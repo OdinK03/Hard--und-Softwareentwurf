@@ -1,0 +1,215 @@
+
+
+================================================================
+== Synthesis Summary Report of 'conv2d_sobel'
+================================================================
++ General Information: 
+    * Date:           Wed Sep  2 10:56:29 2026
+    * Version:        2025.2 (Build 6295257 on Nov 14 2025)
+    * Project:        conv2d_sobel
+    * Solution:       hls (Vivado IP Flow Target)
+    * Product family: zynq
+    * Target device:  xc7z020-clg400-1
+    
+
+* Performance & Resource Estimates: 
++------------------------------------------+------+---------------+----------+---------+--------+----------+---------+-----------+------+---------+---------+-----------+-----------+-----+
+|                  Modules                 | Issue|               | Iteration|         |  Trip  |          |       Latency       |      |         |         |           |           |     |
+|                  & Loops                 | Type | Violation Type|  Latency | Interval|  Count | Pipelined| (cycles)|    (ns)   | Slack|  BRAM   |   DSP   |     FF    |    LUT    | URAM|
++------------------------------------------+------+---------------+----------+---------+--------+----------+---------+-----------+------+---------+---------+-----------+-----------+-----+
+|+ conv2d_sobel                            |     -|              -|         -|   308345|       -|        no|   308344|  3.083e+06|  0.09|  2 (~0%)|  10 (4%)|  1335 (1%)|  1558 (2%)|    -|
+| + conv2d_sobel_Pipeline_VITIS_LOOP_35_1  |     -|              -|         -|        -|       -|       yes|       11|    110.000|  4.09|        -|        -|  155 (~0%)|   64 (~0%)|    -|
+|  o VITIS_LOOP_35_1                       |     -|              -|         2|        1|       9|       yes|        9|     90.000|  9.00|        -|        -|          -|          -|    -|
+| + conv2d_sobel_Pipeline_RowLoop_ColLoop  |     -|              -|         -|        -|       -|       yes|   308329|  3.083e+06|  0.09|  2 (~0%)|  10 (4%)|  890 (~0%)|  1224 (2%)|    -|
+|  o RowLoop_ColLoop                       |     -|              -|         8|        1|  308321|       yes|   308327|  3.083e+06|  9.00|        -|        -|          -|          -|    -|
++------------------------------------------+------+---------------+----------+---------+--------+----------+---------+-----------+------+---------+---------+-----------+-----------+-----+
+    Name Prefix: '+' for module, 'o' for loop, '*' for dataflow
+
+
+================================================================
+== HW Interfaces
+================================================================
+* S_AXILITE Interfaces
++------------+------------+---------------+--------+----------+
+| Interface  | Data Width | Address Width | Offset | Register |
++------------+------------+---------------+--------+----------+
+| s_axi_ctrl | 32         | 6             | 16     | 0        |
++------------+------------+---------------+--------+----------+
+
+* S_AXILITE Registers
++------------+----------+--------+-------+--------+----------------------------------+----------------------------------------------------------------------+
+| Interface  | Register | Offset | Width | Access | Description                      | Bit Fields                                                           |
++------------+----------+--------+-------+--------+----------------------------------+----------------------------------------------------------------------+
+| s_axi_ctrl | CTRL     | 0x00   | 32    | RW     | Control signals                  | 0=AP_START 1=AP_DONE 2=AP_IDLE 3=AP_READY 7=AUTO_RESTART 9=INTERRUPT |
+| s_axi_ctrl | GIER     | 0x04   | 32    | RW     | Global Interrupt Enable Register | 0=Enable                                                             |
+| s_axi_ctrl | IP_IER   | 0x08   | 32    | RW     | IP Interrupt Enable Register     | 0=CHAN0_INT_EN 1=CHAN1_INT_EN                                        |
+| s_axi_ctrl | IP_ISR   | 0x0c   | 32    | RW     | IP Interrupt Status Register     | 0=CHAN0_INT_ST 1=CHAN1_INT_ST                                        |
+| s_axi_ctrl | shift    | 0x30   | 32    | W      | Data signal of shift             |                                                                      |
++------------+----------+--------+-------+--------+----------------------------------+----------------------------------------------------------------------+
+
+* AXIS
++------------+-----------+---------------+-------+-------+-------+--------+-------+--------+
+| Interface  | Direction | Register Mode | TDATA | TKEEP | TLAST | TREADY | TSTRB | TVALID |
++------------+-----------+---------------+-------+-------+-------+--------+-------+--------+
+| in_stream  | in        | both          | 32    | 4     | 1     | 1      | 4     | 1      |
+| out_stream | out       | both          | 32    | 4     | 1     | 1      | 4     | 1      |
++------------+-----------+---------------+-------+-------+-------+--------+-------+--------+
+
+* TOP LEVEL CONTROL
++-----------+------------+-----------+
+| Interface | Type       | Ports     |
++-----------+------------+-----------+
+| ap_clk    | clock      | ap_clk    |
+| ap_rst_n  | reset      | ap_rst_n  |
+| interrupt | interrupt  | interrupt |
+| ap_ctrl   | ap_ctrl_hs |           |
++-----------+------------+-----------+
+
+
+================================================================
+== SW I/O Information
+================================================================
+* Top Function Arguments
++------------+-----------+-----------------------------------------------------------------------------+
+| Argument   | Direction | Datatype                                                                    |
++------------+-----------+-----------------------------------------------------------------------------+
+| in_stream  | in        | stream<hls::axis<ap_int<32>, 0UL, 0UL, 0UL, (unsigned char)'8', false>, 0>& |
+| out_stream | out       | stream<hls::axis<ap_int<32>, 0UL, 0UL, 0UL, (unsigned char)'8', false>, 0>& |
+| kernel_x   | in        | ap_int<8>*                                                                  |
+| kernel_y   | in        | ap_int<8>*                                                                  |
+| shift      | in        | ap_uint<4>                                                                  |
++------------+-----------+-----------------------------------------------------------------------------+
+
+* SW-to-HW Mapping
++------------+--------------+-----------+----------------------------------+
+| Argument   | HW Interface | HW Type   | HW Info                          |
++------------+--------------+-----------+----------------------------------+
+| in_stream  | in_stream    | interface |                                  |
+| out_stream | out_stream   | interface |                                  |
+| kernel_x   | s_axi_ctrl   | memory    | name=kernel_x offset=16 range=16 |
+| kernel_y   | s_axi_ctrl   | memory    | name=kernel_y offset=32 range=16 |
+| shift      | s_axi_ctrl   | register  | name=shift offset=0x30 range=32  |
++------------+--------------+-----------+----------------------------------+
+
+
+================================================================
+== Bind Op Report
+================================================================
++------------------------------------------+-----+--------+---------------+--------+-----------+---------+
+| Name                                     | DSP | Pragma | Variable      | Op     | Impl      | Latency |
++------------------------------------------+-----+--------+---------------+--------+-----------+---------+
+| + conv2d_sobel                           | 10  |        |               |        |           |         |
+|  + conv2d_sobel_Pipeline_VITIS_LOOP_35_1 | 0   |        |               |        |           |         |
+|    icmp_ln35_fu_330_p2                   |     |        | icmp_ln35     | seteq  | auto      | 0       |
+|    add_ln35_fu_336_p2                    |     |        | add_ln35      | add    | fabric    | 0       |
+|  + conv2d_sobel_Pipeline_RowLoop_ColLoop | 10  |        |               |        |           |         |
+|    icmp_ln42_fu_494_p2                   |     |        | icmp_ln42     | seteq  | auto      | 0       |
+|    add_ln42_fu_500_p2                    |     |        | add_ln42      | add    | fabric    | 0       |
+|    icmp_ln44_fu_512_p2                   |     |        | icmp_ln44     | seteq  | auto      | 0       |
+|    select_ln42_fu_518_p3                 |     |        | select_ln42   | select | auto_sel  | 0       |
+|    add_ln42_1_fu_526_p2                  |     |        | add_ln42_1    | add    | fabric    | 0       |
+|    select_ln42_1_fu_532_p3               |     |        | select_ln42_1 | select | auto_sel  | 0       |
+|    icmp_ln49_fu_540_p2                   |     |        | icmp_ln49     | setlt  | auto      | 0       |
+|    icmp_ln79_fu_546_p2                   |     |        | icmp_ln79     | setne  | auto      | 0       |
+|    icmp_ln115_fu_552_p2                  |     |        | icmp_ln115    | seteq  | auto      | 0       |
+|    icmp_ln49_1_fu_564_p2                 |     |        | icmp_ln49_1   | setlt  | auto      | 0       |
+|    and_ln49_fu_570_p2                    |     |        | and_ln49      | and    | auto      | 0       |
+|    icmp_ln79_1_fu_576_p2                 |     |        | icmp_ln79_1   | setne  | auto      | 0       |
+|    and_ln79_fu_582_p2                    |     |        | and_ln79      | and    | auto      | 0       |
+|    mac_muladd_8ns_8s_16s_17_4_1_U31      | 1   |        | acc_x         | mul    | dsp_slice | 3       |
+|    mac_muladd_8ns_8s_16s_17_4_1_U31      | 1   |        | sext_ln87_9   | sext   | dsp_slice | 3       |
+|    mac_muladd_8ns_8s_16s_17_4_1_U32      | 1   |        | acc_y         | mul    | dsp_slice | 3       |
+|    mac_muladd_8ns_8s_16s_17_4_1_U32      | 1   |        | sext_ln81     | sext   | dsp_slice | 3       |
+|    mul_8ns_8s_16_1_1_U23                 |     |        | mul_ln86      | mul    | auto      | 0       |
+|    mul_8ns_8s_16_1_1_U24                 |     |        | mul_ln87      | mul    | auto      | 0       |
+|    mac_muladd_8ns_8s_16s_17_4_1_U29      | 1   |        | mul_ln86_1    | mul    | dsp_slice | 3       |
+|    mac_muladd_8ns_8s_16s_17_4_1_U29      | 1   |        | sext_ln87_11  | sext   | dsp_slice | 3       |
+|    mac_muladd_8ns_8s_16s_17_4_1_U30      | 1   |        | mul_ln87_1    | mul    | dsp_slice | 3       |
+|    mac_muladd_8ns_8s_16s_17_4_1_U30      | 1   |        | sext_ln86_10  | sext   | dsp_slice | 3       |
+|    mac_muladd_8ns_8s_16s_17_4_1_U33      | 1   |        | mul_ln86_2    | mul    | dsp_slice | 3       |
+|    mac_muladd_8ns_8s_16s_17_4_1_U33      | 1   |        | sext_ln87_12  | sext   | dsp_slice | 3       |
+|    mac_muladd_8ns_8s_16s_17_4_1_U34      | 1   |        | mul_ln87_2    | mul    | dsp_slice | 3       |
+|    mac_muladd_8ns_8s_16s_17_4_1_U34      | 1   |        | sext_ln86_11  | sext   | dsp_slice | 3       |
+|    mul_8ns_8s_16_1_1_U25                 |     |        | mul_ln86_3    | mul    | auto      | 0       |
+|    mul_8ns_8s_16_1_1_U26                 |     |        | mul_ln87_3    | mul    | auto      | 0       |
+|    mul_8ns_8s_16_1_1_U21                 |     |        | mul_ln86_4    | mul    | auto      | 0       |
+|    mul_8ns_8s_16_1_1_U22                 |     |        | mul_ln87_4    | mul    | auto      | 0       |
+|    mul_8ns_8s_16_1_1_U27                 |     |        | mul_ln86_5    | mul    | auto      | 0       |
+|    mul_8ns_8s_16_1_1_U28                 |     |        | mul_ln87_5    | mul    | auto      | 0       |
+|    mac_muladd_8ns_8s_16s_17_4_1_U35      | 1   |        | mul_ln86_6    | mul    | dsp_slice | 3       |
+|    mac_muladd_8ns_8s_16s_17_4_1_U35      | 1   |        | sext_ln87_16  | sext   | dsp_slice | 3       |
+|    mac_muladd_8ns_8s_16s_17_4_1_U36      | 1   |        | mul_ln87_6    | mul    | dsp_slice | 3       |
+|    mac_muladd_8ns_8s_16s_17_4_1_U36      | 1   |        | sext_ln86_15  | sext   | dsp_slice | 3       |
+|    mac_muladd_8ns_8s_17s_18_4_1_U37      | 1   |        | mul_ln86_7    | mul    | dsp_slice | 3       |
+|    mac_muladd_8ns_8s_17s_18_4_1_U37      | 1   |        | sext_ln86_16  | sext   | dsp_slice | 3       |
+|    mac_muladd_8ns_8s_16s_17_4_1_U35      | 1   |        | add_ln86      | add    | dsp_slice | 3       |
+|    mac_muladd_8ns_8s_16s_17_4_1_U33      | 1   |        | add_ln86_1    | add    | dsp_slice | 3       |
+|    add_ln86_2_fu_794_p2                  |     |        | add_ln86_2    | add    | fabric    | 0       |
+|    mac_muladd_8ns_8s_16s_17_4_1_U31      | 1   |        | add_ln86_3    | add    | dsp_slice | 3       |
+|    mac_muladd_8ns_8s_16s_17_4_1_U29      | 1   |        | add_ln86_4    | add    | dsp_slice | 3       |
+|    mac_muladd_8ns_8s_17s_18_4_1_U37      | 1   |        | add_ln86_5    | add    | dsp_slice | 3       |
+|    add_ln86_6_fu_810_p2                  |     |        | add_ln86_6    | add    | fabric    | 0       |
+|    acc_x_1_fu_820_p2                     |     |        | acc_x_1       | add    | fabric    | 0       |
+|    mac_muladd_8ns_8s_17s_18_4_1_U38      | 1   |        | mul_ln87_7    | mul    | dsp_slice | 3       |
+|    mac_muladd_8ns_8s_17s_18_4_1_U38      | 1   |        | sext_ln87_17  | sext   | dsp_slice | 3       |
+|    mac_muladd_8ns_8s_16s_17_4_1_U36      | 1   |        | add_ln87      | add    | dsp_slice | 3       |
+|    mac_muladd_8ns_8s_16s_17_4_1_U34      | 1   |        | add_ln87_1    | add    | dsp_slice | 3       |
+|    add_ln87_2_fu_832_p2                  |     |        | add_ln87_2    | add    | fabric    | 0       |
+|    mac_muladd_8ns_8s_16s_17_4_1_U32      | 1   |        | add_ln87_3    | add    | dsp_slice | 3       |
+|    mac_muladd_8ns_8s_16s_17_4_1_U30      | 1   |        | add_ln87_4    | add    | dsp_slice | 3       |
+|    mac_muladd_8ns_8s_17s_18_4_1_U38      | 1   |        | add_ln87_5    | add    | dsp_slice | 3       |
+|    add_ln87_6_fu_848_p2                  |     |        | add_ln87_6    | add    | fabric    | 0       |
+|    acc_y_1_fu_858_p2                     |     |        | acc_y_1       | add    | fabric    | 0       |
+|    acc_x_2_fu_864_p2                     |     |        | acc_x_2       | ashr   | auto_pipe | 0       |
+|    acc_y_2_fu_872_p2                     |     |        | acc_y_2       | ashr   | auto_pipe | 0       |
+|    abs_x_fu_888_p2                       |     |        | abs_x         | sub    | fabric    | 0       |
+|    abs_x_1_fu_894_p3                     |     |        | abs_x_1       | select | auto_sel  | 0       |
+|    abs_y_fu_914_p2                       |     |        | abs_y         | sub    | fabric    | 0       |
+|    abs_y_1_fu_920_p3                     |     |        | abs_y_1       | select | auto_sel  | 0       |
+|    out_pix_fu_932_p2                     |     |        | out_pix       | add    | fabric    | 0       |
+|    total_acc_fu_944_p2                   |     |        | total_acc     | add    | fabric    | 0       |
+|    icmp_ln104_fu_960_p2                  |     |        | icmp_ln104    | setgt  | auto      | 0       |
+|    out_pix_1_fu_966_p3                   |     |        | out_pix_1     | select | auto_sel  | 0       |
+|    icmp_ln115_1_fu_588_p2                |     |        | icmp_ln115_1  | seteq  | auto      | 0       |
+|    and_ln115_fu_594_p2                   |     |        | and_ln115     | and    | auto      | 0       |
+|    add_ln44_fu_600_p2                    |     |        | add_ln44      | add    | fabric    | 0       |
++------------------------------------------+-----+--------+---------------+--------+-----------+---------+
+
+
+================================================================
+== Storage Report
+================================================================
++------------------------------------------------------------------------+-----------+-----------+------+------+--------+-------------------------------------------------------------------+------+---------+------------------+
+| Name                                                                   | Usage     | Type      | BRAM | URAM | Pragma | Variable                                                          | Impl | Latency | Bitwidth, Depth, |
+|                                                                        |           |           |      |      |        |                                                                   |      |         | Banks            |
++------------------------------------------------------------------------+-----------+-----------+------+------+--------+-------------------------------------------------------------------+------+---------+------------------+
+| + conv2d_sobel                                                         |           |           | 2    | 0    |        |                                                                   |      |         |                  |
+|   ctrl_s_axi_U                                                         | interface | s_axilite |      |      |        |                                                                   |      |         |                  |
+|  + conv2d_sobel_Pipeline_RowLoop_ColLoop                               |           |           | 2    | 0    |        |                                                                   |      |         |                  |
+|    conv2d_sobel_stream_stream_ap_int_8_ap_int_8_ap_uint_4_line_buf_1_U | ram_s2p   |           | 1    |      |        | conv2d_sobel_stream_stream_ap_int_8_ap_int_8_ap_uint_4_line_buf_1 | auto | 1       | 8, 640, 1        |
+|    conv2d_sobel_stream_stream_ap_int_8_ap_int_8_ap_uint_4_line_buf_U   | ram_s2p   |           | 1    |      |        | conv2d_sobel_stream_stream_ap_int_8_ap_int_8_ap_uint_4_line_buf   | auto | 1       | 8, 640, 1        |
++------------------------------------------------------------------------+-----------+-----------+------+------+--------+-------------------------------------------------------------------+------+---------+------------------+
+
+
+================================================================
+== Pragma Report
+================================================================
+* Valid Pragma Syntax
++-----------------+---------------------------------------+---------------------------------------------------------------------------+
+| Type            | Options                               | Location                                                                  |
++-----------------+---------------------------------------+---------------------------------------------------------------------------+
+| INTERFACE       | axis port=in_stream                   | in conv2d_sobel (../../Hard--und-Softwareentwurf/src/conv2d_sobel.cpp:15) |
+| INTERFACE       | axis port=out_stream                  | in conv2d_sobel (../../Hard--und-Softwareentwurf/src/conv2d_sobel.cpp:16) |
+| INTERFACE       | s_axilite port=kernel_x bundle=ctrl   | in conv2d_sobel (../../Hard--und-Softwareentwurf/src/conv2d_sobel.cpp:17) |
+| INTERFACE       | s_axilite port=kernel_y bundle=ctrl   | in conv2d_sobel (../../Hard--und-Softwareentwurf/src/conv2d_sobel.cpp:18) |
+| INTERFACE       | s_axilite port=shift bundle=ctrl      | in conv2d_sobel (../../Hard--und-Softwareentwurf/src/conv2d_sobel.cpp:19) |
+| INTERFACE       | s_axilite port=return bundle=ctrl     | in conv2d_sobel (../../Hard--und-Softwareentwurf/src/conv2d_sobel.cpp:20) |
+| ARRAY_PARTITION | variable=line_buf type=complete dim=1 | in conv2d_sobel (../../Hard--und-Softwareentwurf/src/conv2d_sobel.cpp:24) |
+| ARRAY_PARTITION | variable=window type=complete dim=0   | in conv2d_sobel (../../Hard--und-Softwareentwurf/src/conv2d_sobel.cpp:27) |
+| ARRAY_PARTITION | variable=k_x complete                 | in conv2d_sobel (../../Hard--und-Softwareentwurf/src/conv2d_sobel.cpp:31) |
+| ARRAY_PARTITION | variable=k_y complete                 | in conv2d_sobel (../../Hard--und-Softwareentwurf/src/conv2d_sobel.cpp:33) |
+| PIPELINE        |                                       | in conv2d_sobel (../../Hard--und-Softwareentwurf/src/conv2d_sobel.cpp:36) |
+| PIPELINE        | ii=1                                  | in conv2d_sobel (../../Hard--und-Softwareentwurf/src/conv2d_sobel.cpp:45) |
++-----------------+---------------------------------------+---------------------------------------------------------------------------+
+
+
